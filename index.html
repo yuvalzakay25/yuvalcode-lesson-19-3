@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>19.3 – Constructors: יצירת אובייקט "מוכן" - יובל זכאי</title>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="print.css" media="print">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body>
+    <div class="cursor-glow"></div>
+
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="loader-content">
+            <div class="loader-text">בונה אובייקטים...</div>
+            <div class="loader-bar"><div class="loader-bar-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <nav class="glass-nav">
+        <div class="nav-content">
+            <div class="nav-logo">
+                <i class="ph ph-code"></i> יובל זכאי
+            </div>
+            <ul class="nav-chapters">
+                <li><a href="#intro"><span class="ch-num">00</span> פתיחה</a></li>
+                <li><a href="#goal"><span class="ch-num">01</span> מטרה</a></li>
+                <li><a href="#why"><span class="ch-num">02</span> למה צריך בנאי?</a></li>
+                <li><a href="#concept"><span class="ch-num">03</span> מה זה Constructor</a></li>
+                <li><a href="#part1"><span class="ch-num">04</span> חלק 1: בנאי ריק</a></li>
+                <li><a href="#part2"><span class="ch-num">05</span> חלק 2: בנאי עם פרמטרים</a></li>
+                <li><a href="#part3"><span class="ch-num">06</span> חלק 3: טעות נפוצה</a></li>
+                <li><a href="#part4"><span class="ch-num">07</span> חלק 4: מצב תקין</a></li>
+                <li><a href="#summary"><span class="ch-num">08</span> סיכום</a></li>
+                <li><a href="#practice"><span class="ch-num">09</span> תרגול פרימיום</a></li>
+            </ul>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </nav>
+
+    <!-- Floating chapter rail -->
+    <aside class="chapter-rail">
+        <a href="#intro" data-label="פתיחה"></a>
+        <a href="#goal" data-label="מטרה"></a>
+        <a href="#why" data-label="למה צריך בנאי?"></a>
+        <a href="#concept" data-label="מה זה Constructor"></a>
+        <a href="#part1" data-label="בנאי ריק"></a>
+        <a href="#part2" data-label="בנאי עם פרמטרים"></a>
+        <a href="#part3" data-label="טעות נפוצה"></a>
+        <a href="#part4" data-label="מצב תקין"></a>
+        <a href="#summary" data-label="סיכום"></a>
+        <a href="#practice" data-label="תרגול פרימיום"></a>
+    </aside>
+
+    <main class="presentation-container">
+        <!-- Hero Section -->
+        <section class="hero-section" id="intro">
+            <div class="hero-bg-anim"><div class="grid-plane"></div></div>
+            <div class="hero-content">
+                <div class="badge">שיעור 19.3</div>
+                <h1 class="glitch-text" data-text="Constructors: יצירת אובייקט “מוכן”">
+                    Constructors: יצירת אובייקט “מוכן” ✅🧰🏗️
+                </h1>
+                <p class="subtitle">(חשוב: בשיעור הזה לא נכנסים ל־static ולא להרשאות גישה. נשארים במבנה פשוט וברור.)</p>
+                <div class="copyright">
+                    בס"ד | כל הזכויות שמורות © יובל זכאי. אין להעתיק, לשכפל או להפיץ ללא אישור מראש.
+                </div>
+            </div>
+            <div class="scroll-indicator" style="margin-top: 4rem; font-size: 2rem; color: var(--accent-blue); animation: bounce 2s infinite;">
+                <i class="ph ph-caret-double-down"></i>
+            </div>
+        </section>
+
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 01</div>
+            <div class="chapter-title">המטרה והבעיה</div>
+        </div>
+
+        <!-- Goal -->
+        <section class="content-section" id="goal">
+            <div class="glass-card outline-blue">
+                <div class="card-header">
+                    <i class="ph ph-target text-blue"></i>
+                    <h2>מטרה 🎯👨‍🎓📌</h2>
+                </div>
+                <p class="big-text">
+                    שהתלמיד יבין למה צריך בנאי (Constructor), מה קורה כשעושים new, איך בנאי יוצר אובייקט “מוכן לשימוש”, ומה ההבדל בין בנאי ריק לבנאי עם פרמטרים 🧠💎
+                </p>
+            </div>
+        </section>
+
+        <!-- Why constructor needed -->
+        <section class="content-section" id="why">
+            <div class="split-layout reverse">
+                <div class="explanation">
+                    <div class="part-badge danger-badge">הבעיה הגדולה 🤯⚠️</div>
+                    <h2>קודם כל: מה הבעיה בלי Constructor?</h2>
+                    <p>בשיעור 19.2 יצרנו תלמיד ככה:</p>
+                    <p>זה עובד, אבל יש כאן בעיה מקצועית אחת גדולה ⚠️</p>
+                    <p><strong>אם מישהו שוכח למלא שדה אחד — מקבלים אובייקט “חצי בנוי” 😵💫</strong></p>
+                    <ul style="color: var(--accent-red); margin-top: 1rem; list-style-type: '❌ ';">
+                        <li>דוגמה: שכחו למלא <code>name</code> → הוא נשאר <code>null</code> (ברירת מחדל של string / defulat) 🧯</li>
+                        <li>ואז בהמשך קוד שמדפיס/משווה יכול להסתבך.</li>
+                    </ul>
+                    <div class="alert-box success" style="margin-top: 2rem;">
+                        <i class="ph ph-lightbulb"></i>
+                        <p><strong>📌 הרעיון של Constructor:</strong><br>
+                        כשאנחנו יוצרים אובייקט, אנחנו רוצים שהוא יצא כבר מההתחלה במצב תקין ✅</p>
+                    </div>
+                </div>
+                <div class="code-window" style="border-color: var(--accent-red);">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">יצירה פגיעה משיעור קודם</span>
+                    </div>
+                    <pre><code><span class="type">Student</span> s = <span class="keyword">new</span> <span class="type">Student</span>();
+s.id = <span class="string">101</span>;
+s.name = <span class="string">"Dana"</span>;
+s.grade = <span class="string">88</span>;</code></pre>
+                </div>
+            </div>
+
+            <!-- Visualizer: Problem without constructor -->
+            <div class="visualizer-block" style="border-color: rgba(255, 77, 109, 0.3); margin-top: 3rem;">
+                <h3 class="vis-title" style="color: var(--accent-red); border-color: rgba(255, 77, 109, 0.2);"><i class="ph ph-warning"></i> אובייקט "חצי בנוי" (שכחו למלא שדות)</h3>
+                <div class="memory-box-wrapper">
+                    <div class="memory-box red-border">
+                        <div class="memory-title" style="color: var(--accent-red);" dir="ltr">[Student Object]</div>
+                        <div class="memory-field"><span class="name">id</span> <span class="val">101</span></div>
+                        <div class="memory-field"><span class="name">name</span> <span class="val null">null (חסר!)</span></div>
+                        <div class="memory-field"><span class="name">grade</span> <span class="val default">0 (ברירת מחדל)</span></div>
+                    </div>
+                </div>
+                <div class="warning-grid">
+                    <div class="warning-card">
+                        <i class="ph ph-file-text"></i>
+                        <h4>שם חסר (null)</h4>
+                        <p>הדפסת השם תוביל לתוצאה ריקה או שגיאה עתידית במסך. 🧯</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Concept -->
+        <section class="content-section" id="concept">
+            <div class="glass-card outline-purple">
+                <div class="card-header">
+                    <i class="ph ph-toolbox text-purple"></i>
+                    <h2>מושג בסיסי: מה זה Constructor? 🧰</h2>
+                </div>
+                <p class="big-text" style="margin-bottom: 2rem;">
+                    Constructor (בנאי) הוא קטע קוד שרץ אוטומטית ברגע שעושים <code>new</code>.
+                </p>
+                <div class="alert-box" style="margin-bottom: 2rem;">
+                    <i class="ph ph-chat-circle-text"></i>
+                    <p>לתלמידים אני אומר ככה:<br>
+                    <strong>🏗️ "בנאי זה מה שקורה בזמן בנייה"</strong></p>
+                </div>
+                <p class="med-text">כמו שבונים בית — יש שלבי בנייה קבועים לפני שאפשר לגור בו 🏠✅</p>
+                
+                <!-- Timeline animation -->
+                <div class="timeline">
+                    <div class="timeline-event">
+                        <h4>פעולת new</h3>
+                        <p>הקצאת זיכרון ב-RAM</p>
+                    </div>
+                    <div class="timeline-arrow"></div>
+                    <div class="timeline-event auto-run">
+                        <h4>הרצת בנאי 🏗️</h3>
+                        <p>קוד שרץ אוטומטית כדי להכין את האובייקט</p>
+                    </div>
+                    <div class="timeline-arrow"></div>
+                    <div class="timeline-event">
+                        <h4>אובייקט מוכן ✅</h3>
+                        <p>האובייקט במצב תקין ומוכן לשימוש</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 02</div>
+            <div class="chapter-title">סוגי בנאים</div>
+        </div>
+
+        <!-- Part 1 -->
+        <section class="content-section" id="part1">
+            <div class="split-layout">
+                <div class="explanation">
+                    <div class="part-badge">חלק 1 — בנאי ריק (Default Constructor) ✅</div>
+                    <h2>המטרה: לתת ערכים התחלתיים</h2>
+                    <p>תלמיד יבין שברגע שיצרנו אובייקט, אפשר להגדיר לו ערכים התחלתיים.</p>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    מוסיף בנאי שמגדיר ערכי התחלה “נורמליים” לתלמיד חדש.</p>
+                    
+                    <div class="alert-box" style="margin-top: 2rem; background: rgba(157, 78, 221, 0.05); border-right-color: var(--accent-purple);">
+                        <i class="ph ph-magnifying-glass" style="color: var(--accent-purple);"></i>
+                        <div>
+                            <strong>איך מזהים בנאי? 🔍</strong>
+                            <ul style="margin-top: 0.5rem; margin-right: 1.5rem;">
+                                <li>יש לו אותו שם כמו המחלקה</li>
+                                <li>אין לו טיפוס החזרה (void, int, וכו’ — לא קיים בבנאי)</li>
+                                <li>דוגמה: במחלקה Student — בנאי ייקרא <code>Student(...)</code></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 1: Student עם בנאי ריק 🏗️</span>
+                    </div>
+                    <pre><code><span class="keyword">public class</span> <span class="type">Student</span>
+{
+    <span class="keyword">public</span> <span class="type">int</span> id;
+    <span class="keyword">public</span> <span class="type">string</span> name;
+    <span class="keyword">public</span> <span class="type">int</span> grade;
+
+    <span class="keyword">public</span> <span class="type">Student</span>()
+    {
+        id = <span class="string">0</span>;
+        name = <span class="string">"Unknown"</span>;
+        grade = <span class="string">0</span>;
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Explanation box -->
+            <div class="glass-card outline-blue" style="margin-top: 3rem; padding: 2rem;">
+                <h3 class="text-blue" style="margin-bottom: 1rem;">הסבר מקצועי מאוד 🧠✨</h3>
+                <p>עכשיו כשעושים <code>new Student()</code>:</p>
+                <ul style="list-style-type: '✅ '; margin-right: 1rem; margin-top: 1rem;">
+                    <li>הבנאי רץ מיד ✅</li>
+                    <li>השדות לא נשארים “ריקים” או null</li>
+                    <li>התלמיד יוצא “מוכן לשימוש” כבר מהשורה הראשונה 💎</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>📌 למה זה חשוב לתלמידים?</strong><br>
+                כי הם מבינים: <code>new</code> לא רק יוצר אובייקט — הוא גם מפעיל בנאי שמכין אותו.</p>
+            </div>
+
+            <!-- Code 2 -->
+            <div class="split-layout reverse" style="margin-top: 4rem;">
+                <div class="explanation">
+                    <h2>הדגמת הרצה — הבנאי באמת רץ 🖨️</h2>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    יוצר תלמיד חדש ומדפיס את הערכים שהבנאי קבע.</p>
+                    <p><strong>הסבר מקצועי 🧠✨</strong><br>
+                    גם אם לא כתבנו שום <code>s.id = ...</code> עדיין יש ערכים.<br>
+                    הסיבה: הבנאי רץ בזמן <code>new</code>.</p>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 2: שימוש בבנאי הריק 🖨️</span>
+                    </div>
+                    <pre><code><span class="keyword">using</span> System;
+
+<span class="keyword">public class</span> <span class="type">Program</span>
+{
+    <span class="keyword">public static void</span> Main()
+    {
+        <span class="type">Student</span> s = <span class="keyword">new</span> <span class="type">Student</span>();
+
+        <span class="type">Console</span>.WriteLine(s.id);
+        <span class="type">Console</span>.WriteLine(s.name);
+        <span class="type">Console</span>.WriteLine(s.grade);
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="visualizer-block">
+                <h3 class="vis-title"><i class="ph ph-magic-wand"></i> זיכרון עם בנאי ריק (ברירת מחדל "נורמלית")</h3>
+                <div class="memory-box-wrapper">
+                    <div class="memory-box green-border">
+                        <div class="memory-title" style="color: var(--accent-green);" dir="ltr">new Student()</div>
+                        <div class="memory-field"><span class="name">id</span> <span class="val">0</span></div>
+                        <div class="memory-field"><span class="name">name</span> <span class="val">"Unknown"</span></div>
+                        <div class="memory-field"><span class="name">grade</span> <span class="val">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 2 -->
+        <section class="content-section" id="part2">
+            <div class="split-layout">
+                <div class="explanation">
+                    <div class="part-badge">חלק 2 — בנאי עם פרמטרים 🎯🏗️</div>
+                    <h2>יצירה “בשורה אחת”</h2>
+                    <p>עכשיו אנחנו רוצים ליצור תלמיד עם נתונים אמיתיים “כבר בהתחלה”.</p>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    מוסיף בנאי שמקבל id, name, grade ומכניס אותם לשדות.</p>
+                    
+                    <div class="alert-box success" style="margin-top: 2rem;">
+                        <i class="ph ph-files"></i>
+                        <div>
+                            <strong>הסבר מקצועי מאוד 🧠💎</strong>
+                            <p style="margin-top: 0.5rem; font-size: 1.1rem;">
+                            עכשיו יש לנו שתי דרכי יצירה:<br>
+                            <code>new Student()</code> → ערכי ברירת מחדל<br>
+                            <code>new Student(101, "Dana", 88)</code> → תלמיד מוכן עם נתונים אמיתיים<br><br>
+                            זה נקרא <strong>Overloading</strong> (העמסה): אותה פעולה (בנאי) אבל עם חתימות שונות ✅
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 3: בנאי שמקבל נתונים ✅</span>
+                    </div>
+                    <pre><code><span class="keyword">public class</span> <span class="type">Student</span>
+{
+    <span class="keyword">public</span> <span class="type">int</span> id;
+    <span class="keyword">public</span> <span class="type">string</span> name;
+    <span class="keyword">public</span> <span class="type">int</span> grade;
+
+    <span class="keyword">public</span> <span class="type">Student</span>()
+    {
+        id = <span class="string">0</span>;
+        name = <span class="string">"Unknown"</span>;
+        grade = <span class="string">0</span>;
+    }
+
+    <span class="keyword">public</span> <span class="type">Student</span>(<span class="type">int</span> idValue, <span class="type">string</span> nameValue, <span class="type">int</span> gradeValue)
+    {
+        id = idValue;
+        name = nameValue;
+        grade = gradeValue;
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Diagram for Overloading -->
+            <div class="visualizer-block" style="margin-top: 3rem; text-align: center;">
+                <h3 class="vis-title" style="justify-content: center;"><i class="ph ph-stack"></i> Overloading Diagram (העמסת בנאים)</h3>
+                <div class="flowchart">
+                    <div class="flow-node action" dir="ltr">new Student()</div>
+                    <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="memory-box green-border">
+                        <div class="memory-field"><span class="name">id</span> <span class="val">0</span></div>
+                        <div class="memory-field"><span class="name">name</span> <span class="val">"Unknown"</span></div>
+                        <div class="memory-field"><span class="name">grade</span> <span class="val">0</span></div>
+                    </div>
+                </div>
+                <div class="flowchart">
+                    <div class="flow-node action" dir="ltr">new Student(101, "Dana", 88)</div>
+                    <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="memory-box purple-border">
+                        <div class="memory-field"><span class="name">id</span> <span class="val">101</span></div>
+                        <div class="memory-field"><span class="name">name</span> <span class="val">"Dana"</span></div>
+                        <div class="memory-field"><span class="name">grade</span> <span class="val">88</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code 4 -->
+            <div class="split-layout reverse" style="margin-top: 4rem;">
+                <div class="explanation">
+                    <h2>הדגמה — שני סוגי יצירה ✅✅</h2>
+                    <p><strong>מה הקוד עושה?</strong><br>
+                    יוצר תלמיד אחד עם בנאי ריק ותלמיד אחד עם בנאי מלא ומדפיס.</p>
+                    <p><strong>הסבר מקצועי 🧠✨</strong></p>
+                    <ul>
+                        <li><code>s1</code> קיבל <code>"Unknown"</code> מהבנאי הריק</li>
+                        <li><code>s2</code> קיבל <code>"Dana"</code> מהבנאי עם הפרמטרים</li>
+                    </ul>
+                    <p style="margin-top: 1rem;">כל תלמיד “נבנה” אחרת לפי הבנאי שנבחר.</p>
+                </div>
+                <div class="code-window">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד 4: שני בנאים בפעולה</span>
+                    </div>
+                    <pre><code><span class="type">Student</span> s1 = <span class="keyword">new</span> <span class="type">Student</span>();
+<span class="type">Console</span>.WriteLine(s1.name);
+
+<span class="type">Student</span> s2 = <span class="keyword">new</span> <span class="type">Student</span>(<span class="string">101</span>, <span class="string">"Dana"</span>, <span class="string">88</span>);
+<span class="type">Console</span>.WriteLine(s2.name);</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">CHAPTER 03</div>
+            <div class="chapter-title">טעויות ותקינות</div>
+        </div>
+
+        <!-- Part 3 -->
+        <section class="content-section" id="part3">
+            <div class="split-layout">
+                <div class="explanation">
+                    <div class="part-badge danger-badge">חלק 3 — מה קורה אם שמות הפרמטרים זהים לשדות? 🤔📌</div>
+                    <h2>טעות קלאסית ❌</h2>
+                    <p>המון תלמידים מנסים לכתוב ככה (ראה קוד).</p>
+                    <p>כי בתוך הבנאי, <code>id</code> בצד ימין הוא הפרמטר, לא השדה, ואז אין שינוי אמיתי בשדה.</p>
+                    <div class="alert-box success" style="margin-top: 2rem;">
+                        <i class="ph ph-check-circle"></i>
+                        <p>✅ בשלב הזה (לפני שלומדים גישה מקצועית עם <code>this.</code>), נשתמש בשמות ברורים לפרמטרים:<br>
+                        <code>idValue, nameValue, gradeValue</code> כמו שעשינו.</p>
+                    </div>
+                </div>
+                <div class="code-window" style="border-color: var(--accent-red);">
+                    <div class="window-header">
+                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                        <span class="filename">קוד עם טעות מזהים זהים ❌</span>
+                    </div>
+                    <pre><code><span class="keyword">public</span> <span class="type">Student</span>(<span class="type">int</span> id, <span class="type">string</span> name, <span class="type">int</span> grade)
+{
+    id = id;
+    name = name;
+    grade = grade;
+}</code></pre>
+                </div>
+            </div>
+
+            <div class="visualizer-block" style="margin-top: 3rem; background: rgba(255, 77, 109, 0.05); border-color: rgba(255, 77, 109, 0.3);">
+                <h3 class="vis-title" style="color: var(--accent-red);"><i class="ph ph-bug"></i> הסבר ויזואלי: באג ה־ id = id</h3>
+                <div class="flowchart">
+                    <div class="flow-node" style="border-color: var(--text-muted); color: var(--text-muted);" dir="ltr">id (param) = 101</div>
+                    <div class="flow-arrow"><i class="ph ph-arrows-out-line-horizontal"></i></div>
+                    <div class="flow-node" style="border-color: var(--text-muted); color: var(--text-muted);" dir="ltr">id (param)</div>
+                </div>
+                <p class="vis-caption danger-caption">
+                    <i class="ph ph-warning"></i>
+                    המחשב מציב את הפרמטר לתוך עצמו! השדה המקורי של האובייקט נשאר עם אפס ולא משתנה כלל.
+                </p>
+                <div class="flowchart" style="margin-top: 2rem;">
+                    <div class="flow-node" style="border-color: var(--accent-green); color: var(--accent-green);" dir="ltr">idValue (param) = 101</div>
+                    <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="flow-node" style="border-color: var(--accent-purple); color: var(--text-main);" dir="ltr">id (field)</div>
+                </div>
+                <p class="vis-caption">
+                    <i class="ph ph-check"></i>
+                    כשיש שמות שונים - <code>id = idValue</code> - המחשב מבין בדיוק מה הולך לאן והשדה מתעדכן!
+                </p>
+            </div>
+        </section>
+
+        <!-- Part 4 -->
+        <section class="content-section" id="part4">
+            <div class="glass-card outline-blue">
+                <div class="card-header">
+                    <i class="ph ph-shield-check text-blue" style="font-size: 4rem;"></i>
+                    <h2>חלק 4 — “מצב תקין” כבר בזמן הבנייה 🛡️</h2>
+                </div>
+                <p class="big-text" style="margin-bottom: 2rem;">
+                    כרגע (ב־19.3) אנחנו עדיין לא מלמדים הגנות מלאות.
+                </p>
+                <p class="med-text">
+                    אבל חייבים להכניס לתלמידים רעיון מקצועי:<br>
+                    <strong>בנאי זה המקום הכי טוב לדאוג שהאובייקט יוצא תקין ✅</strong>
+                </p>
+
+                <div class="visualizer-block" style="background: rgba(0,0,0,0.4); margin-top: 3rem;">
+                    <h3 class="vis-title"><i class="ph ph-shield-star"></i> קונספט המגן: Ready Object Shield</h3>
+                    <div class="flowchart">
+                        <div class="flow-node action" dir="ltr">new Student(101, "", -50)</div>
+                        <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                        <div class="flow-node shield">
+                            🛡️ Constructor (בנאי)<br>
+                            <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-muted);">מתקן נתונים לא הגיוניים במקום</span>
+                        </div>
+                        <div class="flow-arrow"><i class="ph ph-arrow-right"></i></div>
+                        <div class="memory-box purple-border">
+                            <div class="memory-field"><span class="name">id</span> <span class="val">101</span></div>
+                            <div class="memory-field"><span class="name">name</span> <span class="val" style="color: var(--accent-green);">"Unknown"</span></div>
+                            <div class="memory-field"><span class="name">grade</span> <span class="val" style="color: var(--accent-green);">0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary -->
+        <section class="content-section" id="summary">
+            <div class="glass-card outline-purple">
+                <div class="card-header" style="justify-content: center;">
+                    <i class="ph ph-graduation-cap text-purple" style="font-size: 4rem;"></i>
+                    <h2>סיכום השיעור 🧠💎</h2>
+                </div>
+                <div style="font-size: 1.5rem; line-height: 2; text-align: center; max-width: 800px; margin: 0 auto;">
+                    <ul style="list-style: none; padding: 0;">
+                        <li><i class="ph ph-check text-purple"></i> Constructor הוא קוד שרץ בזמן <code>new</code> 🏗️</li>
+                        <li><i class="ph ph-check text-purple"></i> בנאי ריק נותן ערכי ברירת מחדל ✅</li>
+                        <li><i class="ph ph-check text-purple"></i> בנאי עם פרמטרים יוצר אובייקט “מוכן” בשורה אחת 🎯</li>
+                        <li><i class="ph ph-check text-purple"></i> אפשר כמה בנאים (Overloading) ✅✅</li>
+                        <li><i class="ph ph-check text-purple"></i> בנאי הוא מקום מעולה לדאוג שהאובייקט יצא במצב תקין 🛡️</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Section -->
+        <div class="chapter-divider">
+            <div class="chapter-orb"></div>
+            <div class="chapter-number">PREMIUM PRACTICE ZONE</div>
+            <div class="chapter-title">תרגול (20 שאלות) 💪🔥🧠</div>
+        </div>
+
+        <section class="content-section" id="practice">
+            <div class="practice-area">
+                <div class="practice-header">
+                    <p class="practice-sub" style="font-size: 1.2rem; margin-bottom: 2rem;">בלי ReadLine ✅</p>
+                    <div class="practice-info">
+                        <span class="level-easy ex-level">🟩 קל</span>
+                        <span class="level-med ex-level">🟦 בינוני</span>
+                        <span class="level-hard ex-level">🟧 מתקדם</span>
+                        <span class="level-expert ex-level">🟥 אתגר</span>
+                    </div>
+                </div>
+
+                <!-- Easy -->
+                <h3 class="practice-group-title easy"><i class="ph ph-leaf"></i> שאלות קלות</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">01</div>
+                        <div class="ex-content">
+                            צור מחלקה <code>Book</code> עם שדות <code>title</code> ו־<code>pages</code>. כתוב בנאי ריק שמגדיר ערכי ברירת מחדל.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">02</div>
+                        <div class="ex-content">
+                            צור אובייקט <code>Book</code> בעזרת הבנאי הריק והדפס את השדות.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">03</div>
+                        <div class="ex-content">
+                            הוסף בנאי עם פרמטרים שמקבל <code>title</code> ו־<code>pages</code>.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">04</div>
+                        <div class="ex-content">
+                            צור ספר בעזרת הבנאי עם הפרמטרים והדפס את השדות.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(6, 214, 160, 0.3);">
+                        <div class="ex-number">05</div>
+                        <div class="ex-content">
+                            צור שני ספרים: אחד עם בנאי ריק ואחד עם בנאי מלא. הדפס את שניהם.
+                        </div>
+                        <span class="ex-level level-easy">קל</span>
+                    </div>
+                </div>
+
+                <!-- Medium -->
+                <h3 class="practice-group-title med"><i class="ph ph-rocket"></i> שאלות בינוניות</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">06</div>
+                        <div class="ex-content">
+                            צור מחלקה <code>Car</code> עם שדות <code>model</code> ו־<code>year</code>. כתוב בנאי ריק ובנאי מלא.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">07</div>
+                        <div class="ex-content">
+                            צור רכב עם בנאי מלא והדפס.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">08</div>
+                        <div class="ex-content">
+                            צור רכב עם <code>year</code> שלילי. הוסף בבנאי תיקון כך שהשנה תהיה 0 אם היא שלילית.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">09</div>
+                        <div class="ex-content">
+                            במחלקה <code>Student</code>, צור בנאי מלא עם פרמטרים בשם <code>idValue/nameValue/gradeValue</code>.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(0, 180, 216, 0.3);">
+                        <div class="ex-number">10</div>
+                        <div class="ex-content">
+                            הדגם יצירת תלמיד עם <code>new Student(5, "Dana", 90)</code> והדפס את השדות.
+                        </div>
+                        <span class="ex-level level-med">בינוני</span>
+                    </div>
+                </div>
+
+                <!-- Hard -->
+                <h3 class="practice-group-title hard"><i class="ph ph-lightning"></i> שאלות מתקדמות</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">11</div>
+                        <div class="ex-content">
+                            כתוב בנאי מלא שמתקן <code>grade</code> לטווח 0..100. בדוק עם <code>grade=120</code> ו־<code>grade=-3</code>.
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">12</div>
+                        <div class="ex-content">
+                            כתוב בנאי שמחליף <code>name</code> ריק ל־<code>"Unknown"</code>. בדוק עם <code>name=""</code>.
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">13</div>
+                        <div class="ex-content">
+                            צור 3 תלמידים שונים בעזרת בנאים שונים והדפס שורה לכל תלמיד: <code>name + grade</code>.
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">14</div>
+                        <div class="ex-content">
+                            כתוב קוד שמדגים את הטעות <code>id = id</code> בתוך בנאי (עם שמות זהים). הסבר למה זה לא עובד.
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 159, 28, 0.3);">
+                        <div class="ex-number">15</div>
+                        <div class="ex-content">
+                            תקן את התרגיל הקודם ע״י שינוי שמות פרמטרים ל־<code>idValue</code> וכו’.
+                        </div>
+                        <span class="ex-level level-hard">מתקדם</span>
+                    </div>
+                </div>
+
+                <!-- Expert -->
+                <h3 class="practice-group-title expert"><i class="ph ph-fire"></i> אתגר</h3>
+                <div class="exercises-grid">
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">16</div>
+                        <div class="ex-content">
+                            צור מחלקה <code>Point</code> עם <code>x,y</code>. כתוב בנאי ריק (0,0) ובנאי מלא. הדפס נקודה.
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">17</div>
+                        <div class="ex-content">
+                            צור 3 נקודות שונות בעזרת הבנאים השונים. הדפס כל נקודה בשורה.
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">18</div>
+                        <div class="ex-content">
+                            במחלקה <code>Student</code>, כתוב בנאי מלא שמוודא ש־<code>id</code> לא שלילי (אם שלילי → 0). בדוק.
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">19</div>
+                        <div class="ex-content">
+                            צור תלמיד עם <code>name=null</code>. עדכן את הבנאי כך שיקבל <code>"Unknown"</code>. בדוק.
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                    <div class="exercise-card" style="border-color: rgba(255, 77, 109, 0.3);">
+                        <div class="ex-number">20</div>
+                        <div class="ex-content">
+                            הסבר במילים שלך: למה עדיף ליצור אובייקט “מוכן” בבנאי במקום למלא שדות ידנית אחרי <code>new</code>?
+                        </div>
+                        <span class="ex-level level-expert">אתגר</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <p>הוכן עבור קורס התכנות של יובל זכאי</p>
+            <div class="footer-icons">
+                <i class="ph ph-code"></i>
+                <i class="ph ph-cpu"></i>
+                <i class="ph ph-brackets-curly"></i>
+            </div>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
